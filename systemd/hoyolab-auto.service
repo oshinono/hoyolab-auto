@@ -7,7 +7,7 @@ After=network-online.target
 Type=simple
 WorkingDirectory=%h/hoyolab-auto
 Environment=CONFIG_PATH=%h/hoyolab-auto/%i.config.json5
-ExecStart=pnpm start
+ExecStart=%h/.local/share/pnpm/bin/pnpm start
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=30
