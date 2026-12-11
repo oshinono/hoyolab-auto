@@ -231,25 +231,25 @@ and export these settings. Per-account `allowedPlatforms` routing applies to Got
 
 ## Running with a user systemd service
 
-The app loads all active entries from `config.json5` in one Node.js process. Add each account separately under `accounts`; use a unique numeric ID and `active: true` for each.
+The template unit runs one independent process per config file. Create `oshinoko.config.json5` and `fufufu.config.json5` in the project directory; each can contain its own accounts and settings.
 
-From the project directory, enable the service for your user:
+Install the user unit:
 
 ```bash
 mkdir -p ~/.config/systemd/user
 cp systemd/hoyolab-auto.service ~/.config/systemd/user/
 ```
 
-Set `WorkingDirectory` in the unit to the project’s absolute path, and ensure `ExecStart` can find `pnpm` (use its absolute path if needed). Then run:
+Ensure `WorkingDirectory` points to the project (`%h/hoyolab-auto`) and `ExecStart` can find `pnpm` (use its absolute path if needed). Start both instances:
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now hoyolab-auto
-systemctl --user status hoyolab-auto
-journalctl --user -u hoyolab-auto -f
+systemctl --user enable --now hoyolab-auto@oshinoko hoyolab-auto@fufufu
 ```
 
-To keep it running after logout, enable lingering once: `sudo loginctl enable-linger "$USER"`. Restart after config changes with `systemctl --user restart hoyolab-auto`.
+Manage/log each instance with `systemctl --user status hoyolab-auto@oshinoko` and `journalctl --user -u hoyolab-auto@fufufu -f`. Restart only one using `systemctl --user restart hoyolab-auto@oshinoko`. To keep services running after logout, enable lingering: `sudo loginctl enable-linger "$USER"`.
+
+Config files contain cookies and are ignored by Git; do not commit or share them.
 
 ## Running with Docker
 
