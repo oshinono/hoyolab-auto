@@ -8,6 +8,7 @@ let config;
 try {
 	config = JSON5.parse(file.readFileSync(configPath));
 	setLanguage(config.language);
+	console.info(`[Config] Loaded ${file.realpathSync(configPath)}; requested language=${JSON.stringify(config.language ?? "en-us")}; catalog=${require("./localization/index.js").hasCatalog(config.language ?? "en-us") ? "available" : "fallback to English"}`);
 }
 catch (e) {
 	if (file.existsSync(configPath) === false) {

@@ -53,9 +53,10 @@ module.exports = class Genshin extends require("../template.js") {
 	async login () {
 		const accounts = this.data;
 
-		for (const account of accounts) {
+		for (const [index, account] of accounts.entries()) {
 			const cookieData = account.cookie;
 			const ltuid = account.ltuid;
+			app.Logger.info(this.fullName, `Checking account ${index + 1}/${accounts.length} (ltuid=${ltuid})`);
 
 			const { body, statusCode } = await app.Got("HoYoLab", {
 				url: "https://bbs-api-os.hoyolab.com/game_record/card/wapi/getGameRecordCard",

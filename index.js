@@ -66,6 +66,7 @@ const config = require("./config.js");
 			continue;
 		}
 
+		app.Logger.info("Client", `Initializing ${definition.type} config id=${definition.id}; configured accounts=${definition.data?.length ?? 0}`);
 		accounts.add(HoyoLab.create(definition.type, definition));
 	}
 
@@ -77,11 +78,16 @@ const config = require("./config.js");
 		Platform,
 		HoyoLab
 	};
-	await HoyoLab.refreshStoredCookies();
+	const refreshResults = await HoyoLab.refreshCookieAccounts();
+	app.Logger.info("HoyoAuth", `Cookie refresh checked ${refreshResults.length} account(s); succeeded=${refreshResults.filter(result => result.success).length}, failed=${refreshResults.filter(result => !result.success).length}`);
 
 	const hoyoPromises = [];
 	for (const account of accounts) {
-		hoyoPromises.push(account.login());
+		app.Logger.info("Client", `Logging in to ${account.name} config id=${account.id}; accounts=${account.data.length}`);
+		hoyoPromises.push(account.login().catch(error => {
+			app.Logger.error("Client", `Login failed for ${account.name} config id=${account.id}: ${error.message}`);
+			throw error;
+		}));
 	}
 
 	await Promise.all(hoyoPromises);
