@@ -1,0 +1,17 @@
+[Unit]
+Description=HoyoLab Auto
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=hoyolab-auto
+Group=hoyolab-auto
+WorkingDirectory=/opt/hoyolab-auto
+ExecStart=/usr/bin/node /opt/hoyolab-auto/index.js
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
