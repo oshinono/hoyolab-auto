@@ -1,12 +1,11 @@
 [Unit]
-Description=HoyoLab Auto (%i)
+Description=HoyoLab Auto
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=simple
 WorkingDirectory=%h/hoyolab-auto
-Environment=CONFIG_PATH=%h/hoyolab-auto/%i.config.json5
 ExecStart=%h/.local/share/pnpm/bin/pnpm start
 Restart=on-failure
 RestartSec=10

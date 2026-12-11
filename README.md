@@ -121,7 +121,7 @@ The Node.js application defaults to `en-us`. Set the top-level `language` option
 `config.json5` to another lowercase HoYoLAB locale, for example:
 
 ```json5
-language: 'it-it',
+language: 'ru-ru',
 ```
 
 This sets the existing HoYoLAB language headers and locale fields used by diaries,
@@ -231,25 +231,20 @@ and export these settings. Per-account `allowedPlatforms` routing applies to Got
 
 ## Running with a user systemd service
 
-The template unit runs one independent process per config file. Create `oshinoko.config.json5` and `fufufu.config.json5` in the project directory; each can contain its own accounts and settings.
+The app loads all active entries from the single `config.json5` file in one Node.js process. Use a unique numeric ID for each account and set `active: true`.
 
-Install the user unit:
+Install and start the user service:
 
 ```bash
 mkdir -p ~/.config/systemd/user
-cp systemd/hoyolab-auto@.service ~/.config/systemd/user/
-```
-
-Ensure `WorkingDirectory` points to the project (`%h/hoyolab-auto`) and `ExecStart` can find `pnpm` (use its absolute path if needed). Start both instances:
-
-```bash
+cp systemd/hoyolab-auto.service ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now hoyolab-auto@oshinoko hoyolab-auto@fufufu
+systemctl --user enable --now hoyolab-auto
 ```
 
-Manage/log each instance with `systemctl --user status hoyolab-auto@oshinoko` and `journalctl --user -u hoyolab-auto@fufufu -f`. Restart only one using `systemctl --user restart hoyolab-auto@oshinoko`. To keep services running after logout, enable lingering: `sudo loginctl enable-linger "$USER"`.
+The unit expects the project in `%h/hoyolab-auto` and uses pnpm at `%h/.local/share/pnpm/bin/pnpm`; adjust these paths if your installation differs. Check status and logs with `systemctl --user status hoyolab-auto` and `journalctl --user -u hoyolab-auto -f`. Restart after config changes with `systemctl --user restart hoyolab-auto`.
 
-Config files contain cookies and are ignored by Git; do not commit or share them.
+To keep the service running after logout, enable lingering: `sudo loginctl enable-linger "$USER"`. `config.json5` contains cookies and is ignored by Git; do not commit or share it.
 
 ## Running with Docker
 
