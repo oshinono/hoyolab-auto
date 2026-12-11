@@ -229,22 +229,27 @@ platform with your server URL and application token to receive check-in results,
 reminders, redemption results, and cookie alerts. The setup generator can import
 and export these settings. Per-account `allowedPlatforms` routing applies to Gotify.
 
-## Running with systemd
+## Running with a user systemd service
 
-The app loads all active entries from `config.json5` in one Node.js process. Add each account separately under `accounts`; systemd does not need one service per account. Keep each account ID unique and `active: true`.
+The app loads all active entries from `config.json5` in one Node.js process. Add each account separately under `accounts`; use a unique numeric ID and `active: true` for each.
 
-1. Install Node.js 20+ and dependencies; create `config.json5` with all accounts and platforms.
-2. Install the service account and project under `/opt/hoyolab-auto` (ensure it can write `data/`):
-   ```bash
-   sudo useradd --system --home /opt/hoyolab-auto --shell /usr/sbin/nologin hoyolab-auto
-   sudo chown -R hoyolab-auto:hoyolab-auto /opt/hoyolab-auto
-   sudo cp systemd/hoyolab-auto.service /etc/systemd/system/
-   sudo systemctl daemon-reload
-   sudo systemctl enable --now hoyolab-auto
-   ```
-3. View logs/status: `journalctl -u hoyolab-auto -f`, `systemctl status hoyolab-auto`.
+From the project directory, enable the service for your user:
 
-If installed elsewhere, update `User`, `Group`, `WorkingDirectory`, and `ExecStart` in the unit. After editing config, restart: `sudo systemctl restart hoyolab-auto`.
+```bash
+mkdir -p ~/.config/systemd/user
+cp systemd/hoyolab-auto.service ~/.config/systemd/user/
+```
+
+Set `WorkingDirectory` in the unit to the project’s absolute path, and ensure `ExecStart` can find `pnpm` (use its absolute path if needed). Then run:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now hoyolab-auto
+systemctl --user status hoyolab-auto
+journalctl --user -u hoyolab-auto -f
+```
+
+To keep it running after logout, enable lingering once: `sudo loginctl enable-linger "$USER"`. Restart after config changes with `systemctl --user restart hoyolab-auto`.
 
 ## Running with Docker
 

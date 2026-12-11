@@ -5,13 +5,11 @@ After=network-online.target
 
 [Service]
 Type=simple
-User=hoyolab-auto
-Group=hoyolab-auto
-WorkingDirectory=/opt/hoyolab-auto
-ExecStart=/usr/bin/pnpm start
+WorkingDirectory=%h/hoyolab-auto
+ExecStart=pnpm start
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=30
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
