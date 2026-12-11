@@ -237,7 +237,7 @@ Install the user unit:
 
 ```bash
 mkdir -p ~/.config/systemd/user
-cp systemd/hoyolab-auto.service ~/.config/systemd/user/
+cp systemd/hoyolab-auto@.service ~/.config/systemd/user/
 ```
 
 Ensure `WorkingDirectory` points to the project (`%h/hoyolab-auto`) and `ExecStart` can find `pnpm` (use its absolute path if needed). Start both instances:
